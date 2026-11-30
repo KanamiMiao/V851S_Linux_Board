@@ -1,0 +1,44 @@
+# 固件/镜像/发布产物（放 GitHub Releases，不进 Git）
+*.img
+*.img.gz
+*.img.zst
+*.bin
+*.fex
+*.itb
+*.md5
+*.sha256
+build/
+dist/
+release/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 本地/运行时
+*.log
+*.ppm
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 用户数据 / 备份（不要提交）
+UDISK_backup/
+v851s_UDISK_backup*/
+DCIM/
+Pictures/
+Music/
+Books/
+fonts_local/
+*.key
+*_key
+
+# 凭据/个人配置
+wpa_supplicant.conf
+*.psk
+.novel_pos.json
+.music_lib.json
+ui.cfg
+boot.flags

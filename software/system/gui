@@ -1,0 +1,195 @@
+#!/bin/sh
+# /usr/bin/gui —— V851s GUI 启动器（出厂版，随镜像发布；本体在 tools/gui_launcher.sh）
+#
+# 它负责四件事：
+#   1. 选版本：/mnt/UDISK/gui/current → 失败用 previous → 再失败用出厂版 /usr/share/v851s_ui
+#   2. 命令行模式：GUI 退出码 42 = 用户要进命令行 → 起 fbterm；用户在终端里 exit → 回到 GUI
+#   3. 永不砖：连续失败 MAX_FAIL 次 → 自动回落到命令行（并把 disable 开关打上，等人处理）
+#   4. 健康判定：跑满 HEALTH_S 秒还活着就把失败计数清零
+#
+# 开关/文件：
+#   /mnt/UDISK/gui/disable   存在 → 直接进命令行（不进 GUI），方便现场调试
+#   /mnt/UDISK/gui/fail_count 连续失败计数
+#   /mnt/UDISK/v851s_ui.log  GUI 日志（含 [backend] 后端状态）
+#
+# 用法： gui               # 正常启动（开机走这条）
+#        gui --console     # 直接进命令行
+#        gui --version     # 打印版本与它选中的目录
+#        gui --force-factory   # 无视 UDISK 版本，用出厂版
+set -u
+
+GUI_ROOT=${GUI_ROOT:-/mnt/UDISK/gui}
+FACTORY=${FACTORY:-/usr/share/v851s_ui}
+FB=${FB:-/dev/fb0}
+KEYS=${KEYS:-gpio,evdev}          # 板上 6 键(GPIO) + 插在板上的 USB 键盘(evdev)
+EVDEV=${EVDEV:-}                  # 需要时指定键盘事件设备（默认自动扫描）
+LOGF=${LOGF:-/mnt/UDISK/v851s_ui.log}
+HEALTH_S=${HEALTH_S:-60}          # 跑满这么久算"健康"，清零失败计数
+MAX_FAIL=${MAX_FAIL:-3}           # 连续失败这么多次就回落到命令行
+PY=${PY:-/usr/bin/python3}
+[ -x "$PY" ] || PY=python3
+FAILF="$GUI_ROOT/fail_count"
+DISABLE="$GUI_ROOT/disable"
+
+mkdir -p "$GUI_ROOT" 2>/dev/null
+
+pick_app() {                       # 返回可用目录；都没有就返回非 0
+    for d in "$GUI_ROOT/current" "$GUI_ROOT/previous" "$FACTORY"; do
+        [ -n "${FORCE_FACTORY:-}" ] && d="$FACTORY"
+        if [ -f "$d/main.py" ]; then
+            echo "$d"
+            return 0
+        fi
+    done
+    return 1
+}
+
+console_mode() {
+    # fbterm 会直接画 fb0；GUI 必须已经退出（本脚本保证串行）
+    #
+    # ★必须把 tty1 接上：本脚本是被 S99gui 用 setsid 起来的（stdin=/dev/null），
+    #   直接跑 fbterm 会**收不到键盘**（板上实测 fd0 -> /dev/null，按键完全没反应）。
+    #   另外用 `setsid -c` 让 tty1 成为控制终端，fbterm 的 VT 操作才正常。
+    # FBTERM_CMD 必须是**可执行文件路径**（busybox 的 ash 里 command -v / which 都不可靠），
+    # 自动化测试时传一个 `exit 0` 的小脚本即可只验流程、不真起终端。
+    cmd=${FBTERM_CMD:-/usr/bin/fbterm.sh}
+    if [ ! -x "$cmd" ]; then
+        echo "gui: 找不到可执行的 $cmd，回退到串口 shell"
+        /bin/sh
+        return
+    fi
+    if [ -c /dev/tty1 ]; then
+        if setsid -c /bin/true </dev/tty1 >/dev/null 2>&1; then
+            setsid -c "$cmd" </dev/tty1 >/dev/tty1 2>>/tmp/fbterm.log
+        else
+            echo "gui: 本机 setsid 不支持 -c，退化为只绑 tty1"
+            "$cmd" </dev/tty1 >/dev/tty1 2>>/tmp/fbterm.log
+        fi
+    else
+        "$cmd"
+    fi
+}
+
+kill_stray_fbterm() {
+    # 起 GUI 之前清掉残留 fbterm：它也在画 fb0，两个一起会互相盖花
+    n=0
+    for p in $(ps | awk '/[f]bterm/ {print $1}'); do
+        kill "$p" 2>/dev/null
+        n=$((n + 1))
+    done
+    if [ "$n" -gt 0 ]; then
+        echo "gui: 清掉 $n 个残留 fbterm（它也在画屏）"
+        i=0
+        while [ $i -lt 15 ]; do
+            ps | awk '/[f]bterm/' | grep -q . || break
+            usleep 200000
+            i=$((i + 1))
+        done
+        usleep 500000                     # 等它的"退出回写"落完
+    fi
+}
+
+bump_fail() {
+    n=$(cat "$FAILF" 2>/dev/null || echo 0)
+    n=$((n + 1))
+    echo "$n" > "$FAILF"
+    echo "$n"
+}
+
+case "${1:-}" in
+    --console) console_mode; exit 0 ;;
+    --version)
+        [ -d "$GUI_ROOT" ] && ls -l "$GUI_ROOT" | sed -n '1,20p'
+        app=$(pick_app) && { echo "选中: $app"; cat "$app/VERSION" 2>/dev/null; }
+        echo "出厂版: $FACTORY"; cat "$FACTORY/VERSION" 2>/dev/null
+        exit 0 ;;
+    --force-factory) FORCE_FACTORY=1 ;;
+esac
+
+if [ -e "$DISABLE" ]; then
+    echo "gui: 检测到 $DISABLE，直接进命令行"
+    console_mode
+    exit 0
+fi
+
+while :; do
+    app=$(pick_app) || { echo "gui: 找不到可运行的 GUI（$GUI_ROOT 和 $FACTORY 都没有 main.py）"; console_mode; exit 1; }
+    kill_stray_fbterm
+    echo "gui: 启动 $app"
+    cd "$app" || exit 1
+
+    EVOPT=""
+    [ -n "$EVDEV" ] && EVOPT="--evdev $EVDEV"
+    # --safe 重试：连外设都不要了（跳过预览/背光/FreeType/evdev），只求界面能起来
+    if [ -n "${SAFEOPT:-}" ]; then
+        KOPT="--keys gpio"
+        EVOPT=""
+        echo "gui: 本次用 --safe 启动（只用板上 6 键、不起预览）"
+    else
+        KOPT="--keys $KEYS"
+    fi
+    # 摄像头开机是否自动起预览：读 /mnt/UDISK/boot.flags（"启动"页写的）。
+    #   camera=off  -> --preview none（进界面不占 VIN，用户想看在相机页点 ok 起）
+    #   其它/缺省  -> --preview mpp（照旧）
+    PREVOPT=--preview
+    PREVVAL=mpp
+    if grep -q '^camera=off' /mnt/UDISK/boot.flags 2>/dev/null; then
+        PREVVAL=none
+        echo "gui: boot.flags 里 camera=off，开机不起预览"
+    elif [ ! -e /dev/video0 ]; then
+        # 摄像头是**可选件**（2026-09-24）：没有它就别起流，免得反复失败把显示层拖黑 ✗
+        PREVVAL=none
+        echo "gui: 没有 /dev/video0（摄像头未接/驱动未就绪，可选件）→ 开机不起预览"
+    fi
+    # -X faulthandler：段错误(SIGSEGV, 退出码 139)会在日志里留下 Python 栈 —— 没有它，
+    # 段错误就只是一句 "退出码 139"，完全不知道崩在哪（本次排障就吃了这个亏）。
+    # shellcheck disable=SC2086
+    "$PY" -X faulthandler -u ./main.py --fb "$FB" "$PREVOPT" "$PREVVAL" \
+        $KOPT --log "$LOGF" $EVOPT ${SAFEOPT:-} "$@" &
+    pid=$!
+    stopping=0
+    trap 'stopping=1; kill -INT "$pid" 2>/dev/null' INT TERM HUP
+    # 健康计时：跑满 HEALTH_S 还活着 -> 清零失败计数
+    ( sleep "$HEALTH_S"; kill -0 "$pid" 2>/dev/null && echo 0 > "$FAILF" ) &
+    wait "$pid"
+    rc=$?
+    trap - INT TERM HUP
+    if [ "$stopping" = 1 ]; then        # 收到 stop/TERM：真的退出，别把 GUI 又拉起来
+        echo "gui: 收到停止信号，退出（退出码 $rc）"
+        exit 0
+    fi
+
+    if [ "$rc" = 42 ]; then                 # 用户要进命令行
+        echo "gui: 切到命令行（fbterm），退出终端后回到界面"
+        console_mode
+        [ "$stopping" = 1 ] && { echo "gui: 命令行期间收到停止信号，退出"; exit 0; }
+        continue
+    fi
+
+    n=$(bump_fail)
+    echo "gui: 退出码 $rc（连续失败 $n/$MAX_FAIL）"
+    if [ "$rc" != 42 ]; then
+        # 失败原因要"看得见"：贴日志尾部（faulthandler 会把段错误的栈写进去）
+        echo "gui: ---- $LOGF 末尾 15 行 ----"
+        tail -n 15 "$LOGF" 2>/dev/null | sed 's/^/gui: | /'
+        if [ "$rc" = 139 ]; then
+            echo "gui: | 139 = SIGSEGV；上面若有 Current thread ... File \"...\", line N 就是崩在那一行"
+        fi
+        echo "gui: ---- 结束 ----"
+    fi
+    if [ "$n" -ge "$MAX_FAIL" ]; then
+        # 先用 --safe 再试一次：外设链路（预览/字体/evdev）烂了也不该让界面消失
+        if [ "${SAFE_TRIED:-0}" != 1 ]; then
+            SAFE_TRIED=1
+            SAFEOPT=--safe
+            echo "gui: 连续失败 $n 次 → 用 --safe 再试一次（跳过预览/背光/字体/evdev）"
+            echo 0 > "$FAILF"
+            continue
+        fi
+        echo "gui: 连续失败 $n 次，--safe 也没起来，回落到命令行；修好后删掉 $DISABLE 再重启"
+        touch "$DISABLE"
+        console_mode
+        exit 1
+    fi
+    sleep 3
+done

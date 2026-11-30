@@ -1,0 +1,187 @@
+#!/bin/sh
+# /etc/init.d/S99gui —— 开机自启 GUI（随镜像发布；本体在 tools/S99gui）
+#
+# rc.final 会遍历 /etc/init.d/S??* 逐个执行 `$i start`，所以这里只要实现 start/stop 即可。
+#
+# 为什么要动 inittab：镜像里原本有
+#     tty1::respawn:/usr/bin/fbterm.sh
+# busybox init 会不停重生 fbterm，而 fbterm 直接画 /dev/fb0、**退出时还会把旧控制台画面
+# 回写**，会和 GUI 抢屏幕（现象：局部刷新过的地方过一会儿变黑/出灰字）。GUI 模式下
+# tty1 归 gui 管（用户从菜单进命令行），所以这里防御性地把 respawn 注释掉。
+# 注意 /etc/inittab 在 busybox-init-base-files 的 conffiles 里：升级镜像时可能保留旧版，
+# 所以这个"防御"每次开机都要做一遍（幂等）。
+NAME=gui
+PIDF=/tmp/gui.pid
+LOG=/mnt/UDISK/v851s_ui.log
+
+fix_inittab() {
+    if grep -q '^tty1::respawn:/usr/bin/fbterm.sh' /etc/inittab 2>/dev/null; then
+        echo "S99gui: 注释 inittab 里的 fbterm respawn（它会抢 fb0）"
+        sed -i 's|^tty1::respawn:/usr/bin/fbterm.sh|#tty1::respawn:/usr/bin/fbterm.sh|' /etc/inittab
+        kill -HUP 1 2>/dev/null
+        sleep 1
+    fi
+    for p in $(ps | awk '/[f]bterm/ {print $1}'); do
+        echo "S99gui: 停掉残留 fbterm (pid $p)"
+        kill "$p" 2>/dev/null
+    done
+}
+
+apply_boot_flags() {
+    # 启动页写的 /mnt/UDISK/boot.flags（见 ui/bootflags.py）。语义：
+    #   auto = 开机自启（这里执行）  on = 现在打开（只本次，开机不主动动）
+    #   off  = 关闭（这里执行）
+    # camera 由 /usr/bin/gui 读（不在这里管），这里只管 wifi / 喇叭。
+    F=/mnt/UDISK/boot.flags
+    [ -f "$F" ] || return 0
+    if grep -q '^wifi=auto' "$F" 2>/dev/null; then
+        ifconfig wlan0 up 2>/dev/null && echo "S99gui: boot.flags wifi=auto -> wlan0 up"
+    elif grep -q '^wifi=off' "$F" 2>/dev/null; then
+        ifconfig wlan0 down 2>/dev/null && echo "S99gui: boot.flags wifi=off -> wlan0 down"
+    fi
+    VOL=$(grep '^spk_vol=' "$F" 2>/dev/null | sed 's/^spk_vol=//')
+    if grep -q '^spk=auto' "$F" 2>/dev/null && [ -n "$VOL" ]; then
+        amixer -q sset 'DAC volume' "$VOL%" 2>/dev/null \
+            && echo "S99gui: boot.flags spk=auto -> DAC volume $VOL%"
+    elif grep -q '^spk=off' "$F" 2>/dev/null; then
+        amixer -q sset 'DAC volume' 0% 2>/dev/null && echo "S99gui: boot.flags spk=off -> 静音"
+    fi
+}
+
+ensure_mixers() {
+    # ★喇叭通路的两级模拟开关（2026-10-23 现场定位，板1 无声事故的复盘）：
+    #   codec 里 `LINEOUT Switch` / `SPK Switch` 是**两个独立的总开关**，只设 `DAC volume`
+    #   根本不够。它们关着时的现象极具误导性：
+    #       aplay 返回 0、DAC 在跑、/proc/asound/card0/pcm0p/sub0/status 是 RUNNING，
+    #       但喇叭一点声没有 —— 板1 排查时就是被这个带偏，一路怀疑到功放芯片要换。
+    #   以前是临时测试脚本（S99tone/tone_loop.sh）每轮 aplay 前补设的，脚本撤掉后
+    #   就没人管了 → 必须在开机这里补一次（幂等：已经是 on 的再设一遍无副作用）。
+    #   注意控件名：`amixer` 走的是 **simple control 名**（注册时会把 " Switch" 后缀剥掉），
+    #   所以这里必须写 `LINEOUT` / `SPK`；写成驱动里的全名 'LINEOUT Switch' 会直接报
+    #   "Unable to find simple control"（2026-10-23 实测，第一版补丁就踩了这个坑）。
+    for sw in LINEOUT SPK; do
+        amixer -q sset "$sw" on 2>/dev/null \
+            || echo "S99gui: amixer 设不上 $sw（codec 控件名变了？）"
+    done
+}
+
+ensure_mic() {
+    # ★咪头工作点（2026-10-24 定位，2026-10-27 复核修正；与 ui/pages.py::_start_clip 保持一致）
+    #   板上咪头节点实测：R201(2.2k) 上 0.57V 压降 ≈ 259µA 偏置 → 咪头电气侧正常；
+    #   ★2026-10-27 定案：咪头**声学通路也是好的** —— 手机 3cm 放歌、板载喇叭全关
+    #     （声源与板子零电气连接），人耳能清楚听出整首歌。10-25 那次"声孔被堵/空气声不收"
+    #     **作废**：真凶是测量方法（44.1k 当 48k 播、包络判据、arecord 起始咔哒、录音时功放开着）。
+    #     详见 CHANGELOG 的 2026-10-27 节。
+    #     ① MIC1 on            —— 总开关，默认 off，只跑 arecord 会录到纯直流
+    #     ② Input Select differ —— P 接咪头 / N 经 C365 交流接地，差分抵掉共模工频；
+    #                             single 实测噪声高 5.5dB 且会**自激**（646/660/1314Hz 成对强峰）✗
+    #     ③ gain 26            —— 0~31 每档 1dB；底噪严格 1:1 跟随（10→31 档 −61.9→−41.2 dBFS）
+    #                             ⇒ 只调余量、不改 SNR。代价：30cm 正常说话峰值已到 0dBFS（削顶），
+    #                             要"远近都能录"建议 20 档（+6dB 余量、SNR 不变）
+    #     ④ ADCHPF On           —— 硬件高通，压工频 ✓
+    #        ★注意枚举值是大写 'On'：写小写 on 会报 "amixer: Invalid command!"（2026-10-24 实测踩过）
+    #   ★录音前必须 `SPK off`（2026-10-27 实测）：功放/DAC 开着时底噪 −30dBFS，
+    #     同样条件关掉是 −46~−49dBFS ⇒ 白丢 16dB SNR。录音期间喇叭本来也不该响（防啸叫）。
+    #     （这里只装机工作点，开关喇叭由调用方/录音流程负责，见 ui/pages.py::_start_clip）
+    amixer -q sset MIC1 on 2>/dev/null
+    amixer -q sset 'MIC1 Input Select' differ 2>/dev/null
+    amixer -q sset 'MIC1 gain volume' 26 2>/dev/null
+    amixer -q sset ADCHPF On 2>/dev/null
+}
+
+start() {
+    # 日志轮转（2026-11-29）：日志超过 512KB 就滚动一次，只保留 .1，防止写满 UDISK
+    if [ -f "$LOG" ]; then
+        _sz=$(wc -c < "$LOG" 2>/dev/null)
+        case "$_sz" in
+            ''|*[!0-9]*) ;;
+            *) [ "$_sz" -gt 524288 ] && mv -f "$LOG" "$LOG.1" && echo "S99gui: 日志已轮转（${_sz}B -> $LOG.1）" ;;
+        esac
+    fi
+    fix_inittab
+    ensure_mixers
+    ensure_mic
+    apply_boot_flags
+    # 开机自愈一次（2026-09-23）：上一轮"三振回落"留下的 disable 会让**每次开机都直接进命令行**
+    # （用户实测现象："开机进不了 GUI，敲 gui 也进不去"）。所以每次开机自动清一次、给 GUI 一次机会；
+    # 之后用户在命令行里手建的 disable 依然有效（那是用户自己的意愿，这里不动）。
+    GUIROOT_MNT=/mnt/UDISK/gui
+    if [ -e "$GUIROOT_MNT/disable" ]; then
+        echo "S99gui: 发现 $GUIROOT_MNT/disable（上轮三振回落的残留）→ 本次开机自动清除一次，计数也清零"
+        rm -f "$GUIROOT_MNT/disable" "$GUIROOT_MNT/fail_count"
+    fi
+    # USB 模式：★2026-10-18 起由 **/etc/init.d/S50usb** 负责（S50，比 S98wifi 还早）。
+    #   这里**绝不能再跑** `usbmode apply`：
+    #     ① S50usb 已经把 mux/角色/ADB 配好了，S99 再跑一遍 = 把 gadget 拆掉重建（无谓抖动）；
+    #     ② 旧版 usbmode 是"先绑 UDC 后起 adbd"，在这里重跑会把 ADB 弄死（-19）✗。
+    #   排障时想临时关掉开机同步：touch /mnt/UDISK/gui/usb_no_auto（S50usb 会跳过）✓
+    # USBMD 只在下面 stop/其他逻辑里可能用到，保留变量定义以防外部引用。
+    USBMD=/usr/bin/usbmode
+    [ -x "$USBMD" ] || USBMD=/usr/share/v851s_ui/tools/usbmode.sh
+    # ★根治"屏隔一会黑一下 / 背光自己灭"（2026-09-24 现场定位）：
+    #   显示设备 5000000.disp 开了 runtime PM 自动挂起（autosuspend_delay_ms=0 ✗），
+    #   空闲即挂起 → 驱动里 disp_blank(true) → 黑屏 + 关背光 ✗（dev_disp.c 的 DISP_BLANK 分支）。
+    #   标准解法：把该设备的 runtime PM 关掉（power/control=on ✓）—— 一次生效、零轮询、零开销 ✓。
+    #   （app 侧 ui/panelawake.py 也会做一次兜底，这里是更早、更可靠的一道 ✓）
+    DISPPM=""
+    for p in /sys/devices/platform/soc/5000000.disp/power/control \
+             $(readlink -f /sys/class/graphics/fb0 2>/dev/null | sed 's|/graphics/fb0$|/power/control|'); do
+        [ -w "$p" ] && { DISPPM=$p; break; }
+    done
+    if [ -n "$DISPPM" ]; then
+        echo on > "$DISPPM" 2>/dev/null \
+            && echo "S99gui: 已关闭显示设备 runtime 自动挂起（$(echo "$DISPPM" | sed 's|/power/control||') → control=on）"
+    fi
+
+    # 状态灯闪 3 下 = "系统起来了"（随后由 GUI 进程的心跳灯接管；见 ui/statusled.py）
+    LEDCMD=/usr/bin/statusled
+    [ -x "$LEDCMD" ] || LEDCMD=/usr/share/v851s_ui/tools/statusled.sh
+    [ -x "$LEDCMD" ] && ( "$LEDCMD" blink 120 3 >/dev/null 2>&1 ) &
+    if [ ! -x /usr/bin/gui ]; then
+        echo "S99gui: /usr/bin/gui 不存在，跳过"
+        return 1
+    fi
+    if [ -f "$PIDF" ] && [ -d "/proc/$(cat $PIDF)" ]; then
+        echo "S99gui: gui 已在运行 (pid $(cat $PIDF))"
+        return 0
+    fi
+    echo "S99gui: 启动 gui（日志 $LOG）"
+    setsid /usr/bin/gui </dev/null >>"$LOG" 2>&1 &
+    echo $! > "$PIDF"
+}
+
+stop() {
+    if [ -f "$PIDF" ]; then
+        p=$(cat "$PIDF")
+        if [ -d "/proc/$p" ]; then
+            # 杀**整个进程组**：启动器是 setsid 起的（组长=自己），只杀 shell 的话
+            # 它循环里的 python 还活着、甚至会被拉起来（实测踩过）。
+            kill -TERM -"$p" 2>/dev/null || kill -TERM "$p" 2>/dev/null
+            echo "S99gui: 已停 gui 进程组 (pgid $p)"
+        fi
+        rm -f "$PIDF"
+    fi
+    # 兜底：手工 `setsid /usr/bin/gui` 起的实例没有 pid 文件，这里也一并收掉，
+    # 否则 `S99gui stop` 看起来"没反应"（实测踩过）。
+    for p in $(ps | awk '/[\/]usr\/bin\/gui/ {print $1}'); do
+        kill -TERM -"$p" 2>/dev/null || kill -TERM "$p" 2>/dev/null
+        echo "S99gui: 收掉手工启动的 gui (pid $p)"
+    done
+}
+
+status() {
+    if [ -f "$PIDF" ] && [ -d "/proc/$(cat $PIDF)" ]; then
+        echo "S99gui: running (pid $(cat $PIDF))"
+    else
+        echo "S99gui: stopped"
+    fi
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop; sleep 1; start ;;
+    status) status ;;
+    *) echo "Usage: $0 {start|stop|restart|status}"; exit 1 ;;
+esac
+exit $?

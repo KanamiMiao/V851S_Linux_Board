@@ -1,0 +1,47 @@
+#!/bin/sh
+# S97dropbear-wd —— dropbear 看门狗（2026-11-29）
+#
+# 为什么独立成脚本：SSH 是唯一的远程维护通道；之前把看门狗塞在 S99gui 里，
+# GUI 被重启/内存紧张时容易一起受影响。这里开机单独跑一个极轻的 shell 循环，
+# 每 5 秒查一次 22 端口（/proc/net/tcp 的 :0016），没在监听就重新拉起 dropbear。
+#
+# 手工排查：cat /tmp/dropbear-wd.log；/etc/init.d/S97dropbear-wd stop|start
+PIDF=/tmp/dropbear-wd.pid
+LOG=/tmp/dropbear-wd.log
+
+start() {
+    if [ -f "$PIDF" ]; then
+        p=$(cat "$PIDF" 2>/dev/null)
+        if [ -n "$p" ] && [ -d "/proc/$p" ]; then
+            echo "dropbear-wd: already running (pid $p)"
+            return 0
+        fi
+    fi
+    (
+        while true; do
+            if ! grep -q ':0016 ' /proc/net/tcp /proc/net/tcp6 2>/dev/null; then
+                [ -s /etc/dropbear/dropbear_rsa_host_key ] \
+                    && /usr/sbin/dropbear -R -B >>"$LOG" 2>&1
+                echo "$(date '+%H:%M:%S') restart dropbear" >>"$LOG"
+                sleep 1
+            fi
+            sleep 5
+        done
+    ) >/dev/null 2>&1 &
+    echo $! > "$PIDF"
+    echo "dropbear-wd: started (pid $!)"
+}
+
+stop() {
+    [ -f "$PIDF" ] && kill "$(cat "$PIDF" 2>/dev/null)" 2>/dev/null
+    rm -f "$PIDF"
+    echo "dropbear-wd: stopped"
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop; sleep 1; start ;;
+    *) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac
+exit $?
