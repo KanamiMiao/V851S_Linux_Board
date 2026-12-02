@@ -5,7 +5,7 @@
 
 | 目录 | 内容 |
 |---|---|
-| `v851s_ui/` | 当前 GUI 源码（Python，v0.17.4） |
+| `v851s_ui/` | 当前 GUI 源码（Python，v0.17.5） |
 | `system/` | 板上启动器、init 脚本、USB/状态灯脚本 |
 | `tools/imgview/` | imgview、imgthumb、mjpegplay 的 C 源码 |
 | `mpp/` | 定制 eyesee-mpp 预览/录像 sample 源码与配置 |

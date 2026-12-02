@@ -315,7 +315,10 @@ adbd_start() {   # ★必须在 gadget_bind 之前调用（adbd 打开 ep0 后 F
         log "adbd 已在运行（pid $_ap）"; return 0
     fi
     mkdir -p "$(dirname "$ADBD_LOG")" 2>/dev/null
-    "$_bin" >>"$ADBD_LOG" 2>&1 &
+    # ★ ADB_TRANSPORT_PORT=5555：无线 ADB 的关键。
+    #   不加时 adbd 只走 USB FunctionFS，HUB/host 模式下 5555 不监听；
+    #   加上后 host 模式也会监听 0.0.0.0:5555（实测可用，VmRSS 约 580KB）。
+    ADB_TRANSPORT_PORT=5555 "$_bin" >>"$ADBD_LOG" 2>&1 &
     sleep 1
     if [ -z "$(pidof adbd 2>/dev/null)" ]; then
         log "adbd 启动后立刻退出（看 $ADBD_LOG）"; return 1
@@ -587,6 +590,11 @@ set_mode() {   # $1 = device|host
 
     if check_mode "$want"; then
         log "已切到 $want ✓（mux S=$sel 角色=$(usb_role_get)）"
+        # host 模式也保持 adbd 常驻：WiFi + USB HUB 同时可用时，无线 ADB 仍然可用
+        if [ "$want" = "host" ]; then
+            trace "adbd_tcp"
+            adbd_start
+        fi
         if [ "$want" = "host" ] && [ "$HINT_HOTSWITCH" = 1 ] && [ "$(host_count)" -eq 0 ]; then
             # 2026-10-19 起：device→host 已经能热切（先 ehci_enable/ohci_enable=0 再切角色）。
             # 走到这里说明控制器/PHY 还是没起来（比如没插设备、或驱动异常）⇒ 才建议重启。

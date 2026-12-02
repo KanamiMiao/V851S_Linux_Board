@@ -1,6 +1,6 @@
 # 板端命令大全
 
-> 适用于固件 **v0.17.4**。板子默认 root 空密码；普通用户不需要这些命令也能用 GUI，本文给排障/进阶使用。  
+> 适用于固件 **v0.17.5**。板子默认 root 空密码；普通用户不需要这些命令也能用 GUI，本文给排障/进阶使用。  
 > 注意：板子的 busybox **没有 `command -v`**，判断文件请用 `[ -x /绝对路径 ]`。
 
 ## 1. 最常用
@@ -119,7 +119,8 @@ netstat -ltn 2>/dev/null | grep 5555
 ```
 
 - USB 开关下侧/Type-C：有线 ADB；上侧/HUB：USB WiFi + USB-A；
-- 无线 ADB 前提是板端 `adbd` 已监听 5555；v0.17.4 默认 HUB 档实测 `adbd` 未运行（`usbmode status` 可看），默认连不上，建议先用有线 ADB/SSH；
+- v0.17.5 起 HUB 模式默认开启无线 ADB：`adbd` 监听 5555，约 580KB 内存；`usbmode status` 可确认；
+- 如果 `adb devices` 显示 offline，升级电脑端 platform-tools（Ubuntu 自带 1.0.39 实测会 offline）；
 - 无线 ADB 的 IP 用板子当前 WiFi 或网口地址；
 - 连接失败先确认数据线支持传输，并试翻转 Type-C。
 
@@ -163,7 +164,7 @@ usbmode host         # 切到 USB-A/HUB
 | `/tmp/v851s_vo.conf` | 预览配置 |
 | `/tmp/preview_snap.jpg` | 最近快照 |
 
-## 12. 已实测（v0.17.4）
+## 12. 已实测（v0.17.5）
 
 ```sh
 gui --version                       # OK
@@ -177,4 +178,4 @@ cat /proc/partitions                # OK
 [ -x /usr/bin/mjpegplay_ctrl ] && echo ok
 ```
 
-> 固件升级后个别路径可能变化；本文以 v0.17.4 为准。
+> 固件升级后个别路径可能变化；本文以 v0.17.5 为准。

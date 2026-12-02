@@ -7,13 +7,13 @@
 > **<https://oshwhub.com/eda_xmaobrkph/project_xxfjurcx>**  
 > 固件镜像发布在 GitHub Releases：<https://github.com/KanamiMiao/V851S_Linux_Board/releases>
 
-## 特性（固件 v0.17.4）
+## 特性（固件 v0.17.5）
 
 - 无触摸、6 键（PA6–PA11）+ 可选 USB 键盘；
 - 相机：实时预览、拍照（硬件 JPEG 优先）、边预览边录像（硬件 MJPEG + 麦克风声音，单文件 AVI）；
 - 相册：缩略图网格、照片查看、视频播放（暂停/±5 秒/长按音量/进度条）、长按删除；
 - 小说阅读、音乐播放、网络（有线/WiFi、屏上密码键盘、WPS）、系统信息/维护、设置；
-- 480×800 MIPI-DSI 屏；100M 网口（默认 `192.168.2.88`）；USB WiFi（默认 `192.168.1.88`）；支持有线 ADB（无线 ADB 需 adbd 监听 5555）
+- 480×800 MIPI-DSI 屏；100M 网口（默认 `192.168.2.88`）；USB WiFi（默认 `192.168.1.88`）；HUB 模式默认开启无线 ADB（5555），ADB 模式支持有线 ADB；
 - UDISK 数据分区；`gui` 启动器支持失败自愈、命令行往返。
 
 ## 快速开始
@@ -58,7 +58,7 @@ V851S_Linux_Board/
 
 ## 版本
 
-- 当前固件：**v0.17.4**（2026-11-30，镜像 md5 `1253f5b78e133d0c8f2af685cc1b8519`）
+- 当前固件：**v0.17.5**（2026-12-02，镜像 md5 `4e2c776eafed477ae089b6bfde658ef0`）
 - 镜像下载：<https://github.com/KanamiMiao/V851S_Linux_Board/releases>
 
 ## 许可证
