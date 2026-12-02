@@ -23,9 +23,16 @@
 
 也可以用 balenaEtcher / Rufus（选择“从镜像写入”）等工具写卡。
 
-## 2. 板内只更新 boot.img（不动 rootfs/UDISK）
+## 2. 恢复/救砖
 
-已能 SSH 或串口登录时，可只刷 `mmcblk0p3`：
+- 串口无输出：检查 TF 卡镜像、供电、卡座，重新烧卡；
+- 刷错 boot 导致不启动：重新烧录完整镜像最稳；
+- GUI 起不来：串口登录后清 `/mnt/UDISK/gui/disable`、`fail_count`，或删除 `/mnt/UDISK/gui/current` 使用出厂版；
+- 串口能进 U-Boot：可用全志官方工具恢复。
+
+## 3. 高级：只更新 boot.img（不推荐普通用户）
+
+已能 SSH/串口登录时，可只写 `mmcblk0p3`：
 
 ```sh
 # 1) 备份原 boot
@@ -37,17 +44,13 @@ sync
 reboot
 ```
 
-## 3. 板内更新 GUI（不刷机）
+> 操作前确认 boot.img 对应本板；写错分区会导致无法启动。
 
-见 [快速开始 §6](../01-quick-start.md) 或 `scripts/deploy-gui.sh`。
+## 4. 全志官方工具
 
-## 4. 恢复/救砖
+如果使用 PhoenixCard/PhoenixSuit 等工具，按工具说明选择固件；本仓库验证过的是 `dd` 写卡方式。
 
-- 串口能进 U-Boot：可用全志工具/烧录卡恢复；
-- 串口无输出：检查 TF 卡镜像、供电、卡座；
-- 刷错 boot 导致不启动：重新烧卡最稳；
-- GUI 起不来：串口登录后清 `/mnt/UDISK/gui/disable`、`fail_count`，或 `rm -rf /mnt/UDISK/gui/current` 用出厂版。
+## 5. 返回
 
-## 5. 全志工具
-
-如果使用全志官方烧录工具（PhoenixCard/PhoenixSuit 等），按工具说明选择固件；本仓库只保证 `dd` 写卡方式验证过。
+- [快速开始](01-quick-start.md)
+- [常见问题](04-faq.md)

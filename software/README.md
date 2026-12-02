@@ -1,24 +1,13 @@
-# 软件源码
+# 软件源码（开发者参考）
+
+> 普通用户不需要这里的任何内容；烧录 Release 镜像即可使用。  
+> SDK 编译/维护者发布流程暂不随公开仓库提供。
 
 | 目录 | 内容 |
 |---|---|
-| `v851s_ui/` | 当前 GUI（Python，v0.17.4） |
-| `system/` | 启动器、init 脚本、部署/系统维护脚本 |
+| `v851s_ui/` | 当前 GUI 源码（Python，v0.17.4） |
+| `system/` | 板上启动器、init 脚本、USB/状态灯脚本 |
 | `tools/imgview/` | imgview、imgthumb、mjpegplay 的 C 源码 |
 | `mpp/` | 定制 eyesee-mpp 预览/录像 sample 源码与配置 |
 
-## 运行时目录（板上）
-
-| 路径 | 内容 |
-|---|---|
-| `/usr/share/v851s_ui` | 出厂 GUI（镜像内） |
-| `/mnt/UDISK/gui/current` | 热更新 GUI |
-| `/usr/bin/gui` | 启动器 |
-| `/etc/init.d/S99gui` | 开机自启 |
-| `/etc/init.d/S97dropbear-wd` | SSH 看门狗 |
-
-## 构建
-
-- GUI：纯 Python，无编译；`python3 -m py_compile` 即可校验；
-- C 工具：`tools/imgview/build.sh`（需 SDK 交叉工具链）；
-- MPP sample：见 `mpp/README.md`（需 eyesee-mpp 源码/库）。
+这些源码用于阅读/审计/二次开发；构建需要完整的 Tina SDK 工具链，步骤不在用户文档范围。
