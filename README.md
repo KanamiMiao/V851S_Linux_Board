@@ -19,10 +19,9 @@
 ## 快速开始
 
 1. 按 [焊接教程](hardware/焊接教程.docx) 焊板（成品板可跳过）；
-2. 从 [GitHub Releases](https://github.com/KanamiMiao/V851S_Linux_Board/releases) 下载镜像；
-3. 按 [烧录说明](docs/02-flashing.md) 写到 TF 卡；
-4. 上电 → 串口/SSH 登录 → `gui`；
-5. 操作按键见 [GUI 使用详解](docs/03-gui/usage.md)。
+2. 按 [快速开始（含烧录）](docs/01-quick-start.md) 下载镜像、烧 TF 卡、上电；
+3. 串口/SSH 登录后运行 `gui`（开机也会自动启动）；
+4. 操作按键见 [GUI 使用详解](docs/03-gui/usage.md)。
 
 默认地址：USB WiFi `192.168.1.88`，网口 `192.168.2.88`。默认 root 空密码，首次登录后请 `passwd root`。
 
@@ -33,8 +32,7 @@
 | [hardware/板载资源.md](hardware/板载资源.md) | 主控/存储/接口/按键/分区/已知限制 |
 | [hardware/焊接教程.docx](hardware/焊接教程.docx) | 原版焊接教程（Word，含图片） |
 | [hardware/接口与引脚.md](hardware/接口与引脚.md) | 按键/串口/USB/屏幕/摄像头/音频引脚 |
-| [docs/01-quick-start.md](docs/01-quick-start.md) | 上电、连接、第一次使用 |
-| [docs/02-flashing.md](docs/02-flashing.md) | 烧 TF 卡、恢复 |
+| [docs/01-quick-start.md](docs/01-quick-start.md) | 下载镜像、烧 TF 卡、上电、连接、恢复 |
 | [docs/03-gui/usage.md](docs/03-gui/usage.md) | GUI 页面/按键/功能详解 |
 | [docs/04-commands.md](docs/04-commands.md) | 板端命令大全（日志/音频/网络/工具） |
 | [docs/06-legal/licenses.md](docs/06-legal/licenses.md) | 许可证与第三方组件 |

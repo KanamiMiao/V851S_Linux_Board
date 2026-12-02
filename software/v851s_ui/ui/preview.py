@@ -194,7 +194,7 @@ class Preview(object):
         """★2026-11-13 新增：V4L2 + fb0 软件预览（绕开 MPP/VO）。
 
         新板上 MPP 路径会让 VIN 楎死、甚至踩坏内核内存
-        （见 CHANGELOG 2026-11-13）；这条路径用 /mnt/UDISK/preview2
+        （见早期开发记录 2026-11-13）；这条路径用 /mnt/UDISK/preview2
         （camera_preview.c 编译，V4L2 mplane 抓帧 + NV21→BGRA 写 fb0，
         实测 ~9 fps 稳定）。
         """

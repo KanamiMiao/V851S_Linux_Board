@@ -401,7 +401,7 @@ def main():
             print("预览进程: %s" % ("在跑 ✓" if app.preview.running else "没起来 ✗"))
     print("v851s_ui 启动: 页面=%s 屏幕=%s(%s %dx%d) 输入=%s"
           % (app.page().title, app.scr.path, app.scr.mode, app.scr.w, app.scr.h, args.keys))
-    # 录像/拍照 2026-09-19 下线：这里只剩预览（详见 CHANGELOG「录像下线」）
+    # 录像/拍照 2026-09-19 下线：这里只剩预览（详见早期开发记录）
     print("后端: 预览=%s%s 预览矩形=%s"
           % (args.preview,
              ("(%s)" % str(app.preview_rect())) if args.preview == "mpp" else "",

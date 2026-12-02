@@ -115,13 +115,13 @@ ip addr           # 或 ifconfig（以镜像实际 busybox 为准）
 ## 9. USB 模式 / 状态灯
 
 ```sh
-usbmode status       # 查看 USB HUB/ADB 模式（若脚本在 PATH）
+usbmode status       # 查看 USB HUB/ADB 模式（板上命令为 /usr/bin/usbmode）
 usbmode sync         # 按开关状态同步
 usbmode device       # 切到 Type-C/ADB
 usbmode host         # 切到 USB-A/HUB
 ```
 
-状态灯由 GUI 心跳/启动脚本控制；手工测试脚本在镜像中是 `/usr/bin/statusled.sh`（若存在）。
+状态灯由 GUI 心跳/启动脚本控制；板上命令是 `/usr/bin/statusled`（`statusled status` 查看，`statusled blink 120 3` 闪 3 下）。
 
 ## 10. 文件位置速查
 
