@@ -3,7 +3,7 @@
 V851S「喵喵派」GUI，纯 Python 3（标准库），直接写 `/dev/fb0`，6 键 + 可选 USB 键盘。
 
 - 版本：见 `VERSION`（当前 0.17.4）
-- 用户文档：`docs/03-gui/usage.md`、`docs/03-gui/keymap.md`
+- 用户文档：`docs/03-gui/usage.md`
 - 字体：`fonts/`（DroidSansFallback + DejaVu，许可证见 `LICENSES/`）
 
 ## 目录

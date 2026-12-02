@@ -53,4 +53,5 @@ reboot
 ## 5. 返回
 
 - [快速开始](01-quick-start.md)
-- [常见问题](04-faq.md)
+- [GUI 使用详解](03-gui/usage.md)
+- [板端命令大全](04-commands.md)

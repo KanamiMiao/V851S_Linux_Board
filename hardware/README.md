@@ -11,8 +11,7 @@
 
 - [板载资源.md](板载资源.md)
 - [接口与引脚.md](接口与引脚.md)
-- [焊接教程.md](焊接教程.md)
-- [板卡照片/](板卡照片/)：`board_pcbs.jpg`（两块 PCB 实物）、`board_power_on.jpg`（上电运行）、`board_display.jpg`（屏幕/接口）
+- [焊接教程.docx](焊接教程.docx)（原版 Word，含图片）
 - [初步使用文档](../docs/01-quick-start.md)
 
 ## 嘉立创工程内容

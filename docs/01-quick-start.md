@@ -9,7 +9,7 @@
 
 ## 2. 获取镜像
 
-从 GitHub Releases 下载（页面：[releases](https://github.com/KanamiMiao/V851S_Linux_Board/releases)）：
+从 GitHub Releases 下载：[下载页](https://github.com/KanamiMiao/V851S_Linux_Board/releases)
 
 - 文件名：`v851s_linux_lizard_uart0_v<版本>.img`（或 `.img.zst`）
 - 校验：对照 Release 里的 `.md5` / `.sha256`
@@ -51,7 +51,7 @@ gui --version       # 查看版本与选中的目录
 gui --console       # 进命令行（fbterm；exit 后回 GUI）
 ```
 
-按键：6 个（back/ok/up/down/left/right），也可插 USB 键盘。详细操作见 [GUI 使用详解](03-gui/usage.md)，常用板端命令见 [命令大全](05-commands.md)。
+按键：6 个（back/ok/up/down/left/right），也可插 USB 键盘。详细操作见 [GUI 使用详解](03-gui/usage.md)，常用板端命令见 [命令大全](04-commands.md)。
 
 ## 6. 更新系统
 
@@ -60,7 +60,7 @@ GUI 热更新/Patch 属于开发者操作，不在本用户文档范围；如确
 
 ## 7. 遇到问题
 
-先看 [常见问题](04-faq.md)；无法解决时提供：
+提供以下信息给作者：
 
 - 串口启动日志；
 - `/mnt/UDISK/v851s_ui.log`、`/mnt/UDISK/gui_err.log`；
