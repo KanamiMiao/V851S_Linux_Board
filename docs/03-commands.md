@@ -178,4 +178,16 @@ cat /proc/partitions                # OK
 [ -x /usr/bin/mjpegplay_ctrl ] && echo ok
 ```
 
+v0.17.5 无线 ADB 实测：
+
+```text
+HUB/上侧 + WiFi:
+  adb connect 192.168.1.88:5555  → device
+  adb shell                      → OK
+  adb push                       → OK
+  adbd VmRSS                     → 528–580KB
+```
+
+> 电脑端 adb 太旧（例如 Ubuntu 自带 1.0.39）可能显示 offline，升级 platform-tools 后正常。
+
 > 固件升级后个别路径可能变化；本文以 v0.17.5 为准。
