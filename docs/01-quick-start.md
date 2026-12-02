@@ -71,6 +71,44 @@ sync
 passwd root
 ```
 
+### ADB（有线/无线）
+
+电脑先安装 **adb（Android platform-tools）**。
+
+**有线 ADB：**
+
+1. USB 模式开关拨到 **ADB / 下侧**（Type-C）；
+2. 用**能传数据**的 Type-C 线接电脑（不是只能充电的线）；
+3. 电脑执行：
+
+   ```sh
+   adb devices
+   adb shell
+   ```
+
+4. 如果电脑识别不到：把 Type-C 插头翻一面再试；仍不行时看板端 `usbmode status` 和 `/mnt/UDISK/adbd.log`。
+
+**无线 ADB：**
+
+板子和电脑在同一个局域网（USB WiFi 用 `192.168.1.88`，网口用 `192.168.2.88`）：
+
+```sh
+adb connect 192.168.1.88:5555
+# 或： adb connect 192.168.2.88:5555
+adb devices
+adb shell
+```
+
+如果提示连接被拒绝：先用 USB ADB 连上，执行：
+
+```sh
+adb tcpip 5555
+```
+
+再执行上面的 `adb connect`。
+
+> 注意：USB 开关拨到 ADB（下侧）时，USB HUB/USB WiFi 不工作，无线 ADB 请走网口；拨到 HUB（上侧）时 USB WiFi 可用。切换模式后 adbd 可能被重启，重新 `adb connect` 即可。
+
 > SSH 连不上时：先接串口看启动日志；SSH 有独立看门狗，若长时间不恢复可重启板子再试。
 
 ## 6. 启动/使用 GUI

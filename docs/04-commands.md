@@ -97,7 +97,32 @@ arecord -d 3 -f S16_LE -r 16000 -c 1 /tmp/test.wav
 aplay -q /tmp/test.wav
 ```
 
-## 8. 网络
+## 8. ADB（有线/无线）
+
+电脑端（Android platform-tools）：
+
+```sh
+adb devices
+adb shell
+adb connect 192.168.1.88:5555   # WiFi
+adb connect 192.168.2.88:5555   # 网口
+adb tcpip 5555                  # 先 USB 连接后开启无线 ADB
+adb disconnect
+```
+
+板端检查：
+
+```sh
+usbmode status                  # 看 adbd 进程/5555 监听
+ps | grep "[a]dbd"
+netstat -ltn 2>/dev/null | grep 5555
+```
+
+- USB 开关下侧/Type-C：有线 ADB；上侧/HUB：USB WiFi + USB-A；
+- 无线 ADB 的 IP 用板子当前 WiFi 或网口地址；
+- 连接失败先确认数据线支持传输，并试翻转 Type-C。
+
+## 9. 网络
 
 ```sh
 wpa_cli -i wlan0 status
@@ -112,7 +137,7 @@ ip addr           # 或 ifconfig（以镜像实际 busybox 为准）
 - 网口默认 `192.168.2.88`；
 - GUI 网络页支持屏上密码键盘，一般不需要手敲 `wpa_cli set_network psk`。
 
-## 9. USB 模式 / 状态灯
+## 10. USB 模式 / 状态灯
 
 ```sh
 usbmode status       # 查看 USB HUB/ADB 模式（板上命令为 /usr/bin/usbmode）
@@ -123,7 +148,7 @@ usbmode host         # 切到 USB-A/HUB
 
 状态灯由 GUI 心跳/启动脚本控制；板上命令是 `/usr/bin/statusled`（`statusled status` 查看，`statusled blink 120 3` 闪 3 下）。
 
-## 10. 文件位置速查
+## 11. 文件位置速查
 
 | 路径 | 内容 |
 |---|---|
@@ -137,7 +162,7 @@ usbmode host         # 切到 USB-A/HUB
 | `/tmp/v851s_vo.conf` | 预览配置 |
 | `/tmp/preview_snap.jpg` | 最近快照 |
 
-## 11. 已实测（v0.17.4）
+## 12. 已实测（v0.17.4）
 
 ```sh
 gui --version                       # OK
