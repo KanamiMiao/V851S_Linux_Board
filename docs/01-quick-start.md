@@ -127,7 +127,7 @@ gui --console       # 进命令行（exit 回 GUI）
 ```
 
 板上有 6 个按键：**ok / back / up / down / left / right**，也可插 USB 键盘。  
-按键用法和每个页面的操作见 [GUI 使用详解](03-gui/usage.md)；日志/音频/网络等命令见 [板端命令大全](04-commands.md)。
+按键用法和每个页面的操作见 [GUI 使用详解](02-gui.md)；日志/音频/网络等命令见 [板端命令大全](03-commands.md)。
 
 ## 7. 更新/恢复
 
@@ -146,7 +146,7 @@ gui --console       # 进命令行（exit 回 GUI）
 
 ## 9. 其他文档
 
-- [GUI 使用详解](03-gui/usage.md)
-- [板端命令大全](04-commands.md)
+- [GUI 使用详解](02-gui.md)
+- [板端命令大全](03-commands.md)
 - [板载资源](../hardware/板载资源.md)
 - [焊接教程](../hardware/焊接教程.docx)

@@ -21,7 +21,7 @@
 1. 按 [焊接教程](hardware/焊接教程.docx) 焊板（成品板可跳过）；
 2. 按 [快速开始（含烧录）](docs/01-quick-start.md) 下载镜像、烧 TF 卡、上电；
 3. 串口/SSH 登录后运行 `gui`（开机也会自动启动）；
-4. 操作按键见 [GUI 使用详解](docs/03-gui/usage.md)。
+4. 操作按键见 [GUI 使用详解](docs/02-gui.md)。
 
 默认地址：USB WiFi `192.168.1.88`，网口 `192.168.2.88`。默认 root 空密码，首次登录后请 `passwd root`。
 
@@ -33,16 +33,16 @@
 | [hardware/焊接教程.docx](hardware/焊接教程.docx) | 原版焊接教程（Word，含图片） |
 | [hardware/接口与引脚.md](hardware/接口与引脚.md) | 按键/串口/USB/屏幕/摄像头/音频引脚 |
 | [docs/01-quick-start.md](docs/01-quick-start.md) | 下载镜像、烧 TF 卡、上电、连接、恢复 |
-| [docs/03-gui/usage.md](docs/03-gui/usage.md) | GUI 页面/按键/功能详解 |
-| [docs/04-commands.md](docs/04-commands.md) | 板端命令大全（日志/音频/网络/工具） |
-| [docs/06-legal/licenses.md](docs/06-legal/licenses.md) | 许可证与第三方组件 |
+| [docs/02-gui.md](docs/02-gui.md) | GUI 页面/按键/功能详解 |
+| [docs/03-commands.md](docs/03-commands.md) | 板端命令大全（日志/音频/网络/工具） |
+| [docs/04-licenses.md](docs/04-licenses.md) | 许可证与第三方组件 |
 
 ## 仓库结构
 
 ```
 V851S_Linux_Board/
 ├── hardware/            # 板载资源、接口、焊接教程 docx
-├── docs/                # 快速开始、烧录、GUI 使用、命令、许可证
+├── docs/                # 01 快速开始 / 02 GUI / 03 命令 / 04 许可证
 ├── software/            # GUI/工具源码（开发者参考，普通用户不需要）
 ├── scripts/             # 可选烧卡脚本
 └── LICENSE
@@ -64,8 +64,8 @@ V851S_Linux_Board/
 ## 许可证
 
 - 软件代码：MIT（见 [LICENSE](LICENSE)）
-- 文档/图片：CC BY-SA 4.0（见 [docs/06-legal/licenses.md](docs/06-legal/licenses.md)）
+- 文档/图片：CC BY-SA 4.0（见 [docs/04-licenses.md](docs/04-licenses.md)）
 - 硬件设计：以嘉立创工程页面为准
-- 第三方组件：见 [docs/06-legal/third-party.md](docs/06-legal/third-party.md)
+- 第三方组件：见 [docs/04-licenses.md](docs/04-licenses.md)
 
 > 本项目是个人 DIY 项目，按“现状”提供，不提供任何明示或暗示担保；上电/焊接/刷机有风险，请自行评估。
