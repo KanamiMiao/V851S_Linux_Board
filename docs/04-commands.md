@@ -119,6 +119,7 @@ netstat -ltn 2>/dev/null | grep 5555
 ```
 
 - USB 开关下侧/Type-C：有线 ADB；上侧/HUB：USB WiFi + USB-A；
+- 无线 ADB 前提是板端 `adbd` 已监听 5555；v0.17.4 默认 HUB 档实测 `adbd` 未运行（`usbmode status` 可看），需先开启 adbd；
 - 无线 ADB 的 IP 用板子当前 WiFi 或网口地址；
 - 连接失败先确认数据线支持传输，并试翻转 Type-C。
 
