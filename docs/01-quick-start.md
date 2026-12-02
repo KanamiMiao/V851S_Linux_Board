@@ -51,7 +51,7 @@ gui --version       # 查看版本与选中的目录
 gui --console       # 进命令行（fbterm；exit 后回 GUI）
 ```
 
-按键：6 个（back/ok/up/down/left/right），也可插 USB 键盘。详细操作见 [GUI 使用详解](03-gui/usage.md)。
+按键：6 个（back/ok/up/down/left/right），也可插 USB 键盘。详细操作见 [GUI 使用详解](03-gui/usage.md)，常用板端命令见 [命令大全](05-commands.md)。
 
 ## 6. 更新系统
 

@@ -3,7 +3,7 @@
 一块基于全志 **V851S（sun8iw21p1）** 的 DIY Linux 小终端：480×800 MIPI 竖屏、6 个物理按键、摄像头、麦克风/喇叭、100M 网口、USB WiFi/ADB，运行 Tina/Linux + 纯 Python GUI。
 
 > 本仓库面向**使用者**：焊接、烧录镜像、使用板卡。  
-> 硬件设计文件（原理图/PCB/BOM/Gerber）发布在嘉立创开源硬件平台：**TODO（待发布）**。  
+> 硬件设计文件（原理图/PCB/BOM/Gerber）发布在嘉立创开源硬件平台：**[嘉立创开源工程](https://oshwhub.com/eda_xmaobrkph/project_xxfjurcx)**。  
 > 镜像下载见 [releases/README.md](releases/README.md)（GitHub Releases）。
 
 ![板卡照片](hardware/板卡照片/board_power_on.jpg)
@@ -40,6 +40,7 @@
 | [docs/03-gui/usage.md](docs/03-gui/usage.md) | GUI 页面/按键/功能详解 |
 | [docs/03-gui/keymap.md](docs/03-gui/keymap.md) | 6 键语义与各页面操作 |
 | [docs/04-faq.md](docs/04-faq.md) | 常见问题排查 |
+| [docs/05-commands.md](docs/05-commands.md) | 板端命令大全（GUI/日志/音频/网络/工具） |
 | [releases/README.md](releases/README.md) | 镜像版本与下载 |
 | [CHANGELOG.md](CHANGELOG.md) | 版本更新记录 |
 | [docs/06-legal/licenses.md](docs/06-legal/licenses.md) | 许可证与第三方组件 |
@@ -49,7 +50,7 @@
 ```
 V851S_Linux_Board/
 ├── hardware/            # 板卡文档、焊接说明、照片（设计文件在嘉立创）
-├── docs/                # 快速开始、烧录、GUI 使用、常见问题
+├── docs/                # 快速开始、烧录、GUI 使用、命令大全、常见问题
 ├── software/            # GUI/工具源码（开发者参考，普通用户不需要）
 ├── releases/            # 镜像下载说明（镜像放 GitHub Releases）
 ├── scripts/             # 可选的烧卡脚本
@@ -61,8 +62,8 @@ V851S_Linux_Board/
 
 ## 硬件开源
 
-原理图、PCB、BOM、Gerber、装配图将发布到嘉立创开源硬件平台：  
-**链接：`TODO`（待发布）**  
+原理图、PCB、BOM、Gerber、装配图已发布到嘉立创开源硬件平台：  
+**链接：<https://oshwhub.com/eda_xmaobrkph/project_xxfjurcx>**  
 说明见 [hardware/README.md](hardware/README.md)。
 
 ## 版本

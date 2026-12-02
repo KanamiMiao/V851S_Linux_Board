@@ -6,7 +6,7 @@
 |---|---|---|
 | 软件源码（GUI、脚本、工具） | **MIT** | [LICENSE](../../LICENSE) |
 | 文档（`docs/`、`hardware/*.md`） | **CC BY-SA 4.0** | 本文件 |
-| 硬件设计（原理图/PCB/BOM/Gerber） | 以嘉立创开源工程页面为准（待发布） | 嘉立创链接 TODO |
+| 硬件设计（原理图/PCB/BOM/Gerber） | 以嘉立创开源工程页面为准 | [嘉立创工程](https://oshwhub.com/eda_xmaobrkph/project_xxfjurcx) |
 | 固件镜像（Release 附件） | 包含第三方组件，**不是纯 MIT**，按“现状”提供 | [third-party.md](third-party.md) |
 | 字体 | 各自许可证（Apache-2.0 / Bitstream Vera 等） | `software/v851s_ui/fonts/README.md` + `LICENSES/` |
 
@@ -23,7 +23,7 @@
 
 ## 硬件
 
-原理图/PCB/BOM/Gerber 将发布在嘉立创开源硬件平台，许可证以该工程页面为准；  
+原理图/PCB/BOM/Gerber 已发布在嘉立创开源硬件平台，许可证以该工程页面为准；  
 本仓库中的“板载资源/接口/焊接说明”属于文档，适用 CC BY-SA 4.0。  
 硬件设计**不**在本仓库内重复分发。
 
