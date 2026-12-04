@@ -1,4 +1,4 @@
-# 固件/镜像/发布产物（放 GitHub Releases，不进 Git）
+# 固件/镜像/发布产物（默认不进 Git；根目录 v0.17.5 镜像例外）
 *.img
 *.img.gz
 *.img.zst
@@ -42,3 +42,8 @@ wpa_supplicant.conf
 .music_lib.json
 ui.cfg
 boot.flags
+
+# 仓库根目录直接分发的镜像（用户要求；大文件）
+!v851s_linux_lizard_uart0_v0.17.5.img
+!v851s_linux_lizard_uart0_v0.17.5.img.md5
+!v851s_linux_lizard_uart0_v0.17.5.img.sha256

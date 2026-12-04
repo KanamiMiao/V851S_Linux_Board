@@ -5,7 +5,7 @@
 > 本仓库面向**使用者**：焊接、烧录、使用板卡。  
 > 硬件设计（原理图/PCB/BOM/Gerber/装配图）在嘉立创开源工程：  
 > **<https://oshwhub.com/eda_xmaobrkph/project_xxfjurcx>**  
-> 固件镜像发布在 GitHub Releases：<https://github.com/KanamiMiao/V851S_Linux_Board/releases>
+> 固件镜像直接放在仓库根目录（和 README 同级）：[`v851s_linux_lizard_uart0_v0.17.5.img`](v851s_linux_lizard_uart0_v0.17.5.img)
 
 ## 特性（固件 v0.17.5）
 
@@ -19,7 +19,7 @@
 ## 快速开始
 
 1. 按 [焊接教程](hardware/焊接教程.docx) 焊板（成品板可跳过）；
-2. 按 [快速开始（含烧录）](docs/01-quick-start.md) 下载镜像、烧 TF 卡、上电；
+2. 按 [快速开始（含烧录）](docs/01-quick-start.md) 烧录根目录镜像、上电；
 3. 串口/SSH 登录后运行 `gui`（开机也会自动启动）；
 4. 操作按键见 [GUI 使用详解](docs/02-gui.md)。
 
@@ -41,6 +41,7 @@
 
 ```
 V851S_Linux_Board/
+├── v851s_linux_lizard_uart0_v0.17.5.img   # 固件镜像（52MB）
 ├── hardware/            # 板载资源、接口、焊接教程 docx
 ├── docs/                # 01 快速开始 / 02 GUI / 03 命令 / 04 许可证
 ├── software/            # GUI/工具源码（开发者参考，普通用户不需要）
@@ -59,7 +60,7 @@ V851S_Linux_Board/
 ## 版本
 
 - 当前固件：**v0.17.5**（2026-12-02，镜像 md5 `4e2c776eafed477ae089b6bfde658ef0`）
-- 镜像下载：<https://github.com/KanamiMiao/V851S_Linux_Board/releases>
+- 镜像：[`v851s_linux_lizard_uart0_v0.17.5.img`](v851s_linux_lizard_uart0_v0.17.5.img)（仓库根目录）
 
 ## 许可证
 

@@ -7,7 +7,7 @@
 | 软件源码（GUI、脚本、工具） | **MIT** | [../LICENSE](../LICENSE) |
 | 文档（`docs/`、`hardware/*.md`、焊接教程 docx） | **CC BY-SA 4.0** | 本文件 |
 | 硬件设计（原理图/PCB/BOM/Gerber） | 以嘉立创开源工程页面为准 | [嘉立创工程](https://oshwhub.com/eda_xmaobrkph/project_xxfjurcx) |
-| 固件镜像（Release 附件） | 包含第三方组件，**不是纯 MIT**，按“现状”提供 | 见下方第三方组件 |
+| 固件镜像（仓库根目录 img） | 包含第三方组件，**不是纯 MIT**，按“现状”提供 | 见下方第三方组件 |
 | 字体 | 各自许可证（Apache-2.0 / Bitstream Vera 等） | `software/v851s_ui/fonts/README.md` + `software/v851s_ui/LICENSES/` |
 
 ## 软件 MIT

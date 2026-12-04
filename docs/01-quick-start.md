@@ -12,12 +12,10 @@
 
 ## 2. 下载镜像
 
-从 GitHub Releases 下载：
+镜像就在仓库根目录（和 README 同级）：
 
-<https://github.com/KanamiMiao/V851S_Linux_Board/releases>
-
-- 文件名类似 `v851s_linux_lizard_uart0_v<版本>.img`（或 `.img.zst`）；
-- 对照 Release 里的 `.md5` / `.sha256` 校验；
+- [`v851s_linux_lizard_uart0_v0.17.5.img`](../v851s_linux_lizard_uart0_v0.17.5.img)（52MB）
+- 同目录有 `.md5` / `.sha256` 校验文件；
 - 当前版本：**v0.17.5**，md5 `4e2c776eafed477ae089b6bfde658ef0`。
 
 校验（Linux）：
@@ -27,7 +25,7 @@ md5sum v851s_linux_lizard_uart0_v0.17.5.img
 # 与 Release 的 .md5 对比
 ```
 
-如果 Release 暂时没有附件，请先联系作者。普通用户不需要自己编译 SDK。
+如果 GitHub 网页下载大文件失败，可以 `git clone` 后直接使用仓库里的 img；普通用户不需要自己编译 SDK。
 
 ## 3. 烧录 TF 卡
 
