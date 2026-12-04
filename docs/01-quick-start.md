@@ -128,7 +128,7 @@ gui --console       # 进命令行（exit 回 GUI）
 
 ## 7. 更新/恢复
 
-- **更新系统**：重新下载 Release 镜像，按上面步骤重新烧卡；
+- **更新系统**：重新下载仓库根目录的新镜像，按上面步骤重新烧卡；
 - **恢复出厂**：重新烧录完整镜像最稳；
 - GUI 起不来时：串口登录后清 `/mnt/UDISK/gui/disable`、`fail_count`，或删除 `/mnt/UDISK/gui/current` 使用出厂版；
 - 刷机前备份 `/mnt/UDISK/DCIM`、`Music`、`books` 和 `ui.cfg`（刷整卡会清空 UDISK）。

@@ -53,7 +53,7 @@
 | fbterm（可选） | 命令行模式 | 按其许可证 |
 
 本仓库 `software/v851s_ui/LICENSES/` 放了项目用到的部分许可证文本（Apache-2.0 / OFL-1.1 / APL-1.0）。  
-发布 Release 时建议附上 `THIRD-PARTY-NOTICES.md` 摘要，并注明镜像内各组件版本。
+整理第三方声明时建议附上 `THIRD-PARTY-NOTICES.md` 摘要，并注明镜像内各组件版本。
 
 ## 免责声明
 
