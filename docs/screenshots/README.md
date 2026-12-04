@@ -19,11 +19,4 @@
 > 离屏环境没有 `/mnt/UDISK` 媒体、没有 WiFi，因此相关页面是空状态；这些截图适合做布局说明，正式展示可再补真机截图。
 > 相机页面离屏无预览画面（预览透明洞为黑），真机截图时才有摄像头画面。
 
-生成方式（PC）：
-
-```sh
-cd software/v851s_ui
-python3 main.py --offscreen --shots home,camera,gallery,settings,system,network,novel,music,boot,wifi,diag,about --shots-dir /tmp/shots
-```
-
-注意：在板上不要一次渲染所有页面（内存紧张），文档截图建议在 PC 生成。
+这些截图随文档提供；源码暂不随仓库公开。
