@@ -15,14 +15,13 @@
 镜像就在仓库根目录（和 README 同级）：
 
 - [`v851s_linux_lizard_uart0_v0.17.5.img`](../v851s_linux_lizard_uart0_v0.17.5.img)（52MB）
-- 同目录有 `.md5` / `.sha256` 校验文件；
 - 当前版本：**v0.17.5**，md5 `4e2c776eafed477ae089b6bfde658ef0`。
 
 校验（Linux）：
 
 ```sh
 md5sum v851s_linux_lizard_uart0_v0.17.5.img
-# 与 Release 的 .md5 对比
+# 与 README 里的 md5 对比
 ```
 
 如果 GitHub 网页下载大文件失败，可以 `git clone` 后直接使用仓库里的 img；普通用户不需要自己编译 SDK。

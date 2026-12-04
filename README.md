@@ -44,8 +44,11 @@ V851S_Linux_Board/
 ├── v851s_linux_lizard_uart0_v0.17.5.img   # 固件镜像（52MB）
 ├── hardware/            # 板载资源、接口、焊接教程 docx
 ├── docs/                # 01 快速开始 / 02 GUI / 03 命令 / 04 许可证
-├── software/            # GUI/工具源码（开发者参考，普通用户不需要）
-├── scripts/             # 可选烧卡脚本
+├── software/
+│   ├── v851s_ui/        # GUI（纯 Python）
+│   ├── system/          # gui 启动器、S99gui、看门狗、USB/状态灯脚本
+│   ├── tools/imgview/   # imgview / imgthumb / mjpegplay（C 源码）
+│   └── mpp/             # 预览/录像 MPP sample 源码与配置
 └── LICENSE
 ```
 
