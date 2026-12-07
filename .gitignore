@@ -44,4 +44,4 @@ ui.cfg
 boot.flags
 
 # 仓库根目录直接分发的镜像（用户要求；大文件）
-!v851s_linux_lizard_uart0_v0.17.5.img
+!v851s_linux_lizard_uart0.img

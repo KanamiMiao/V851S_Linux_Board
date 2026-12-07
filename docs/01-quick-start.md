@@ -14,13 +14,13 @@
 
 镜像就在仓库根目录（和 README 同级）：
 
-- [`v851s_linux_lizard_uart0_v0.17.5.img`](../v851s_linux_lizard_uart0_v0.17.5.img)（52MB）
+- [`v851s_linux_lizard_uart0.img`](../v851s_linux_lizard_uart0.img)（52MB）
 - 当前版本：**v0.17.5**，md5 `4e2c776eafed477ae089b6bfde658ef0`。
 
 校验（Linux）：
 
 ```sh
-md5sum v851s_linux_lizard_uart0_v0.17.5.img
+md5sum v851s_linux_lizard_uart0.img
 # 与 README 里的 md5 对比
 ```
 
@@ -37,7 +37,7 @@ lsblk -o NAME,SIZE,MODEL,TRAN
 # 例：/dev/sdb 是读卡器，确认不是系统盘
 
 # ⚠️ 换成你的卡设备，不要写分区号（不要写 /dev/sdb1）
-sudo dd if=v851s_linux_lizard_uart0_v0.17.5.img of=/dev/sdX bs=4M conv=fsync status=progress
+sudo dd if=v851s_linux_lizard_uart0.img of=/dev/sdX bs=4M conv=fsync status=progress
 sync
 # 把 /dev/sdX 换成你的卡设备
 ```

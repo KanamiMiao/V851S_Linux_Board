@@ -5,7 +5,7 @@
 > 本仓库面向**使用者**：焊接、烧录、使用板卡。  
 > 硬件设计（原理图/PCB/BOM/Gerber/装配图）在嘉立创开源工程：  
 > **<https://oshwhub.com/eda_xmaobrkph/project_xxfjurcx>**  
-> 固件镜像直接放在仓库根目录（和 README 同级）：[`v851s_linux_lizard_uart0_v0.17.5.img`](v851s_linux_lizard_uart0_v0.17.5.img)
+> 固件镜像直接放在仓库根目录（和 README 同级）：[`v851s_linux_lizard_uart0.img`](v851s_linux_lizard_uart0.img)
 
 ## 特性（固件 v0.17.5）
 
@@ -41,7 +41,7 @@
 
 ```
 V851S_Linux_Board/
-├── v851s_linux_lizard_uart0_v0.17.5.img   # 固件镜像（52MB）
+├── v851s_linux_lizard_uart0.img   # 固件镜像（52MB）
 ├── hardware/            # 板载资源、接口、焊接教程 docx
 ├── docs/                # 01 快速开始 / 02 GUI / 03 命令 / 04 许可证
 └── LICENSE
@@ -58,7 +58,7 @@ V851S_Linux_Board/
 ## 版本
 
 - 当前固件：**v0.17.5**（2026-12-02，镜像 md5 `4e2c776eafed477ae089b6bfde658ef0`）
-- 镜像：[`v851s_linux_lizard_uart0_v0.17.5.img`](v851s_linux_lizard_uart0_v0.17.5.img)（仓库根目录）
+- 镜像：[`v851s_linux_lizard_uart0.img`](v851s_linux_lizard_uart0.img)（仓库根目录）
 
 ## 许可证
 
