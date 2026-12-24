@@ -57,7 +57,7 @@ V851S_Linux_Board/
 
 ## 版本
 
-- 当前固件：**v0.17.5**（2026-12-02，镜像 md5 `4e2c776eafed477ae089b6bfde658ef0`）
+- 当前固件：**v0.17.5**（2026-12-07 重新打包，USB OTG 修复，镜像 md5 `6685c0ec512207fc4fd8806d55b2e063`）
 - 镜像：[`v851s_linux_lizard_uart0.img`](v851s_linux_lizard_uart0.img)（仓库根目录）
 
 ## 许可证
