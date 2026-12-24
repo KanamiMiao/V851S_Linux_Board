@@ -5,7 +5,8 @@
 > 本仓库面向**使用者**：焊接、烧录、使用板卡。  
 > 硬件设计（原理图/PCB/BOM/Gerber/装配图）在嘉立创开源工程：  
 > **<https://oshwhub.com/eda_xmaobrkph/project_xxfjurcx>**  
-> 固件镜像直接放在仓库根目录（和 README 同级）：[`v851s_linux_lizard_uart0.img`](v851s_linux_lizard_uart0.img)
+> 固件镜像直接放在仓库根目录（和 README 同级）：[`v851s_linux_lizard_uart0.img`](v851s_linux_lizard_uart0.img)  
+> 烧录方式：Windows 下使用 **PhoenixCard 启动卡模式**，步骤见 [快速开始](docs/01-quick-start.md)。
 
 ## 特性（固件 v0.17.5）
 
@@ -19,7 +20,7 @@
 ## 快速开始
 
 1. 按 [焊接教程](hardware/焊接教程.docx) 焊板（成品板可跳过）；
-2. 按 [快速开始（含烧录）](docs/01-quick-start.md) 烧录根目录镜像、上电；
+2. 按 [快速开始](docs/01-quick-start.md) 用 **PhoenixCard 启动卡模式** 烧录根目录镜像、上电；
 3. 串口/SSH 登录后运行 `gui`（开机也会自动启动）；
 4. 操作按键见 [GUI 使用详解](docs/02-gui.md)。
 
@@ -32,7 +33,7 @@
 | [hardware/板载资源.md](hardware/板载资源.md) | 主控/存储/接口/按键/分区/已知限制 |
 | [hardware/焊接教程.docx](hardware/焊接教程.docx) | 原版焊接教程（Word，含图片） |
 | [hardware/接口与引脚.md](hardware/接口与引脚.md) | 按键/串口/USB/屏幕/摄像头/音频引脚 |
-| [docs/01-quick-start.md](docs/01-quick-start.md) | 下载镜像、烧 TF 卡、上电、连接、恢复 |
+| [docs/01-quick-start.md](docs/01-quick-start.md) | 下载镜像、PhoenixCard 启动卡烧录、上电、连接、恢复 |
 | [docs/02-gui.md](docs/02-gui.md) | GUI 页面/按键/功能详解 |
 | [docs/03-commands.md](docs/03-commands.md) | 板端命令大全（日志/音频/网络/工具） |
 | [docs/04-licenses.md](docs/04-licenses.md) | 许可证与第三方组件 |
